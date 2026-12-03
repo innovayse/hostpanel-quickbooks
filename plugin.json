@@ -7,6 +7,7 @@
   "description": "One-way sync of customers, invoices (with their lines and taxes), payments and refunds to QuickBooks Online.",
   "type": "App",
   "category": "Accounting",
+  "icon": "assets/icon.svg",
   "color": "#2ca01c",
   "entryPoint": "Innovayse.Hostpanel.Plugins.QuickBooksOnline.QuickBooksOnlinePlugin",
   "sdkVersion": "1.0",
