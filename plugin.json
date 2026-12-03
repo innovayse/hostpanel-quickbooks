@@ -59,7 +59,7 @@
   "ui": {
     "admin": {
       "menus": [ { "id": "quickbooks", "label": "menu.quickbooks", "page": "settings", "icon": "book" } ],
-      "pages": [ { "id": "settings", "path": "/", "title": "page.settings", "view": "views/settings.json" } ]
+      "pages": [ { "id": "settings", "path": "/settings", "title": "page.settings", "view": "views/settings.json" } ]
     },
     "slots": [
       {
