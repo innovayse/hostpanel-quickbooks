@@ -65,23 +65,12 @@ jobs:
           mkdir -p "$pkg/views"
           cp views/*.json "$pkg/views/"
           expected=$((expected + $(ls views/*.json | wc -l)))
-          # The icon and the screenshots are marketplace assets. They are staged when the repository has them, and a
-          # missing one is a warning here; the release workflow still requires them.
-          icon="$(ls "$PROJECT_DIR"/assets/icon.* 2> /dev/null | head -n 1 || true)"
-          if [ -n "$icon" ]; then
-            mkdir -p "$pkg/assets"
-            cp "$icon" "$pkg/assets/"
-            expected=$((expected + 1))
-          else
-            echo "::warning::No icon under $PROJECT_DIR/assets; the release workflow needs one."
-          fi
-          if ls screenshots/*.webp > /dev/null 2>&1; then
-            mkdir -p "$pkg/screenshots"
-            cp screenshots/*.webp "$pkg/screenshots/"
-            expected=$((expected + $(ls screenshots/*.webp | wc -l)))
-          else
-            echo "::warning::No screenshots/*.webp; the release workflow needs them."
-          fi
+          # The icon and the screenshots are marketplace assets the release workflow requires, so they are required here.
+          mkdir -p "$pkg/assets"
+          cp "$PROJECT_DIR/assets/icon.svg" "$pkg/assets/"
+          mkdir -p "$pkg/screenshots"
+          cp screenshots/*.webp "$pkg/screenshots/"
+          expected=$((expected + 1 + $(ls screenshots/*.webp | wc -l)))
           count=$(find "$pkg" -type f | wc -l)
           if [ "$count" -ne "$expected" ]; then
             echo "Expected $expected files in the package folder, found $count."

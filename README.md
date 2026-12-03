@@ -92,6 +92,10 @@ Host side, not verified: the public address of a plugin callback route, which th
 the value size the host allows per store key (see Limits); and that the host fills `BillingDocument.Version` so that a
 later change always has a higher number, which the stale-version check relies on.
 
+## Brand assets
+
+The plugin icon, the cover and the screenshots show the official QuickBooks Online logo, unaltered: the QuickBooks signature logo (SVG) that Intuit publishes on its press room logos page (`https://www.intuit.com/company/press-room/logos`), file `https://digitalasset.intuit.com/render/content/dam/intuit/ic/en_us/logos/quickbooks-signature-light-tally-logo-icom.svg`. The icon is that file with only `role="img"` and a `<title>` added to the root. The design sources in `design/` use its shapes character for character inside a group (`id="logo"`) whose `transform` only sets position and size, and the cover and the screenshots are rendered from them at 1600 by 1000 (the screenshots are mockups of this plugin's own screens). `BrandAssetsTests` pins the logo. The QuickBooks and Intuit names and logos belong to their owners and are used here only to identify the service this plugin connects to; they are not licensed under this repository's license.
+
 ## Build, test, package
 
 Not run in this change. The usual commands are `dotnet test tests/Innovayse.Hostpanel.Plugins.QuickBooksOnline.Tests`
