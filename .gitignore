@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.zip
+
+# Signing material must never be in this working tree
+*.key
+*.pem
+plugin.sig
+
+# CI scratch: the signer sources checked out by the release workflow
+.signer-src/
+
+# Editors and tooling
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+TestResults/
+dist/
+.hostpanel/

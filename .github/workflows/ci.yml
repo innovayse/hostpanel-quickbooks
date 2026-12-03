@@ -1,0 +1,102 @@
+name: CI
+
+# Builds the plugin with every warning as an error (an undocumented member is one), runs the tests and stages the
+# package folder exactly as the release workflow would, minus the signature. It needs no secrets, which is also what
+# makes it safe to run on pull requests from forks.
+#
+# Third-party actions are pinned to a commit SHA with the version in a comment.
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  PROJECT_DIR: src/Innovayse.Hostpanel.Plugins.QuickBooksOnline
+  SOLUTION: Innovayse.Hostpanel.Plugins.QuickBooksOnline.sln
+
+jobs:
+  build:
+    name: Build, test and check the package
+    runs-on: ${{ fromJSON(vars.PLUGIN_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+        with:
+          # net8.0 for the plugin; net9.0 for the tests, because Hostpanel.Sdk.Packaging targets it.
+          dotnet-version: |
+            8.0.x
+            9.0.x
+
+      - name: Restore
+        run: dotnet restore "$SOLUTION"
+
+      - name: Build (warnings are errors)
+        run: dotnet build "$SOLUTION" -c Release --no-restore -p:ContinuousIntegrationBuild=true
+
+      - name: Test
+        run: dotnet test "$SOLUTION" -c Release --no-build --logger "trx;LogFileName=results.trx"
+
+      - name: Check the package folder
+        run: |
+          set -eu
+          out="$PROJECT_DIR/bin/Release/net8.0"
+          pkg="dist/quickbooks-online"
+          mkdir -p "$pkg"
+          cp "$out/Innovayse.Hostpanel.Plugins.QuickBooksOnline.dll" "$pkg/"
+          cp plugin.json "$pkg/"
+          cp CHANGELOG.md "$pkg/"
+          expected=3
+          # The admin views the manifest points at ship inside the package folder.
+          mkdir -p "$pkg/views"
+          cp views/*.json "$pkg/views/"
+          expected=$((expected + $(ls views/*.json | wc -l)))
+          # The icon and the screenshots are marketplace assets. They are staged when the repository has them, and a
+          # missing one is a warning here; the release workflow still requires them.
+          icon="$(ls "$PROJECT_DIR"/assets/icon.* 2> /dev/null | head -n 1 || true)"
+          if [ -n "$icon" ]; then
+            mkdir -p "$pkg/assets"
+            cp "$icon" "$pkg/assets/"
+            expected=$((expected + 1))
+          else
+            echo "::warning::No icon under $PROJECT_DIR/assets; the release workflow needs one."
+          fi
+          if ls screenshots/*.webp > /dev/null 2>&1; then
+            mkdir -p "$pkg/screenshots"
+            cp screenshots/*.webp "$pkg/screenshots/"
+            expected=$((expected + $(ls screenshots/*.webp | wc -l)))
+          else
+            echo "::warning::No screenshots/*.webp; the release workflow needs them."
+          fi
+          count=$(find "$pkg" -type f | wc -l)
+          if [ "$count" -ne "$expected" ]; then
+            echo "Expected $expected files in the package folder, found $count."
+            exit 1
+          fi
+          if [ -e "$out/Hostpanel.Sdk.dll" ]; then
+            echo "Hostpanel.Sdk.dll must not be in the plugin output: the host provides it."
+            exit 1
+          fi
+          ls -lR "$pkg"
+
+      - name: Upload the unsigned package folder
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quickbooks-online-unsigned
+          path: dist/quickbooks-online
+          if-no-files-found: error
+          retention-days: 14

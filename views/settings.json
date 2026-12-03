@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "blocks": [
+    {
+      "kind": "header",
+      "title": "connection.title",
+      "actions": [
+        { "kind": "action", "id": "connect", "label": "connection.connect", "style": "primary",
+          "route": { "method": "post", "path": "/connection/start" }, "openUrlFrom": "url" },
+        { "kind": "action", "id": "disconnect", "label": "connection.disconnect", "confirm": "connection.disconnectConfirm",
+          "route": { "method": "post", "path": "/connection/disconnect" }, "refresh": ["connected", "realm", "reconnect"] }
+      ]
+    },
+    { "kind": "stat", "id": "connected", "label": "connection.connected",
+      "source": { "route": { "method": "get", "path": "/connection" }, "field": "connected" } },
+    { "kind": "stat", "id": "realm", "label": "connection.realm",
+      "source": { "route": { "method": "get", "path": "/connection" }, "field": "realmId" } },
+    { "kind": "stat", "id": "reconnect", "label": "connection.reconnectBy",
+      "source": { "route": { "method": "get", "path": "/connection" }, "field": "reconnectBy" } },
+    { "kind": "header", "title": "mappings.title" },
+    { "kind": "text", "text": "mappings.text" },
+    {
+      "kind": "table",
+      "id": "mappings",
+      "source": { "route": { "method": "get", "path": "/mappings" }, "field": "items" },
+      "columns": [
+        { "field": "currency", "label": "mappings.currency" },
+        { "field": "incomeItemId", "label": "mappings.item" },
+        { "field": "depositAccountId", "label": "mappings.account" },
+        { "field": "untaxedTaxCodeId", "label": "mappings.tax" }
+      ]
+    },
+    {
+      "kind": "form",
+      "title": "mappings.save",
+      "fields": [
+        { "key": "currency", "label": "mappings.currency", "type": "text", "required": true },
+        { "key": "incomeItemId", "label": "mappings.item", "type": "text", "required": true },
+        { "key": "depositAccountId", "label": "mappings.account", "type": "text", "required": true },
+        { "key": "untaxedTaxCodeId", "label": "mappings.tax", "type": "text" }
+      ],
+      "submit": { "route": { "method": "post", "path": "/mappings" }, "label": "mappings.save", "refresh": ["mappings"], "resetOnSuccess": true }
+    },
+    {
+      "kind": "form",
+      "title": "mappings.removeTitle",
+      "fields": [ { "key": "currency", "label": "mappings.currency", "type": "text", "required": true } ],
+      "submit": { "route": { "method": "post", "path": "/mappings/remove" }, "label": "mappings.remove", "refresh": ["mappings"], "resetOnSuccess": true }
+    },
+    { "kind": "header", "title": "taxMappings.title" },
+    { "kind": "text", "text": "taxMappings.text" },
+    {
+      "kind": "table",
+      "id": "taxMappings",
+      "source": { "route": { "method": "get", "path": "/tax-mappings" }, "field": "items" },
+      "columns": [
+        { "field": "name", "label": "taxMappings.name" },
+        { "field": "rate", "label": "taxMappings.rate" },
+        { "field": "jurisdiction", "label": "taxMappings.jurisdiction" },
+        { "field": "taxCodeId", "label": "taxMappings.code" }
+      ]
+    },
+    {
+      "kind": "form",
+      "title": "taxMappings.save",
+      "fields": [
+        { "key": "name", "label": "taxMappings.name", "type": "text", "required": true },
+        { "key": "rate", "label": "taxMappings.rate", "type": "text", "required": true },
+        { "key": "jurisdiction", "label": "taxMappings.jurisdiction", "type": "text" },
+        { "key": "taxCodeId", "label": "taxMappings.code", "type": "text", "required": true }
+      ],
+      "submit": { "route": { "method": "post", "path": "/tax-mappings" }, "label": "taxMappings.save", "refresh": ["taxMappings"], "resetOnSuccess": true }
+    },
+    {
+      "kind": "form",
+      "title": "taxMappings.removeTitle",
+      "fields": [
+        { "key": "name", "label": "taxMappings.name", "type": "text", "required": true },
+        { "key": "rate", "label": "taxMappings.rate", "type": "text", "required": true },
+        { "key": "jurisdiction", "label": "taxMappings.jurisdiction", "type": "text" }
+      ],
+      "submit": { "route": { "method": "post", "path": "/tax-mappings/remove" }, "label": "taxMappings.remove", "refresh": ["taxMappings"], "resetOnSuccess": true }
+    },
+    {
+      "kind": "header",
+      "title": "backfill.title",
+      "actions": [
+        { "kind": "action", "id": "backfill", "label": "backfill.run", "style": "primary",
+          "route": { "method": "post", "path": "/backfill" }, "refresh": ["backfillCompleted", "backfillProgress", "backfillLast"] },
+        { "kind": "action", "id": "backfillFull", "label": "backfill.runFull", "confirm": "backfill.runFullConfirm",
+          "route": { "method": "post", "path": "/backfill/full" }, "refresh": ["backfillCompleted", "backfillProgress", "backfillLast"] }
+      ]
+    },
+    { "kind": "text", "text": "backfill.text" },
+    { "kind": "stat", "id": "backfillCompleted", "label": "backfill.completedUpTo",
+      "source": { "route": { "method": "get", "path": "/backfill" }, "field": "completedUpTo" } },
+    { "kind": "stat", "id": "backfillProgress", "label": "backfill.inProgress",
+      "source": { "route": { "method": "get", "path": "/backfill" }, "field": "inProgress" } },
+    { "kind": "stat", "id": "backfillLast", "label": "backfill.lastRun",
+      "source": { "route": { "method": "get", "path": "/backfill" }, "field": "lastRunAt" } }
+  ]
+}

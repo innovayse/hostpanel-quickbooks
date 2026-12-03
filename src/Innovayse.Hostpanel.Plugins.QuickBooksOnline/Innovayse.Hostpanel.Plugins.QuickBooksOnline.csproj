@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- The host lifts its reserved prefix only for the Innovayse.Hostpanel.Plugins. namespace. -->
+    <AssemblyName>Innovayse.Hostpanel.Plugins.QuickBooksOnline</AssemblyName>
+    <RootNamespace>Innovayse.Hostpanel.Plugins.QuickBooksOnline</RootNamespace>
+    <!-- Must equal "version" in plugin.json. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ExcludeAssets="runtime": the host already loads Hostpanel.Sdk.dll; a second copy breaks every cast. -->
+    <PackageReference Include="Hostpanel.Sdk" Version="[3.19.0]" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\plugin.json" Link="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\views\*.json" LinkBase="views" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Innovayse.Hostpanel.Plugins.QuickBooksOnline.Tests" />
+  </ItemGroup>
+
+</Project>
