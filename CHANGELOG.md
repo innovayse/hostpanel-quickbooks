@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12-04
+
+- `plugin.json` names `documentationUrl` (the README) and `supportUrl` (the issue tracker) of the public repository,
+  so the marketplace page links to the documentation and to support.
+
 ## [1.0.0]
 
 - Rate limits: a 429 from QuickBooks stops further calls for the `Retry-After` time (one minute when absent, at most five), so

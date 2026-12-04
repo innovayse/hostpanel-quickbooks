@@ -6,7 +6,7 @@
     <AssemblyName>Innovayse.Hostpanel.Plugins.QuickBooksOnline</AssemblyName>
     <RootNamespace>Innovayse.Hostpanel.Plugins.QuickBooksOnline</RootNamespace>
     <!-- Must equal "version" in plugin.json. -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
