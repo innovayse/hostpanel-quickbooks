@@ -1,0 +1,2 @@
+# gitleaks false positives, reviewed: test fixtures with documented sample values from the Intuit OAuth documentation. No live credential.
+17c89e5ad6777aff06857fa2d84b3918a1029c04:tests/Innovayse.Hostpanel.Plugins.QuickBooksOnline.Tests/Support/VendorReplies.cs:generic-api-key:17
